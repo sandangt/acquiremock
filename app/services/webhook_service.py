@@ -15,6 +15,7 @@ load_dotenv()
 logger = logging.getLogger(__name__)
 
 WEBHOOK_SECRET = os.getenv('WEBHOOK_SECRET', 'default_secret_key_change_in_production')
+API_KEY = os.getenv('API_KEY', 'default_api_key')
 
 
 def generate_webhook_signature(payload: dict, secret: str = WEBHOOK_SECRET) -> str:
@@ -52,7 +53,8 @@ async def send_webhook_with_retry(
     headers = {
         "Content-Type": "application/json",
         "X-Signature": signature,
-        "X-Payment-ID": payment.id
+        "X-Payment-ID": payment.id,
+        "X-API-KEY": API_KEY
     }
 
     attempt = payment.webhook_attempts + 1
