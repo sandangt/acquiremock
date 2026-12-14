@@ -15,9 +15,11 @@ load_dotenv()
 logger = logging.getLogger(__name__)
 
 SMTP_HOST = os.getenv('SMTP_HOST')
-SMTP_PORT = os.getenv('SMTP_PORT')
-SMTP_USER = os.getenv('SMTP_USER')
-SMTP_PASS = os.getenv('SMTP_PASS')
+SMTP_PORT = os.getenv('SMTP_PORT', '587')
+SMTP_USER = os.getenv('SMTP_USER') or None
+SMTP_PASS = os.getenv('SMTP_PASSWORD') or os.getenv('SMTP_PASS') or None
+SMTP_FROM = os.getenv('SMTP_FROM_EMAIL') or SMTP_USER or 'noreply@acquiremock.local'
+SMTP_USE_TLS = os.getenv('SMTP_USE_TLS', 'true').lower() == 'true'
 CURRENCY_SYMBOL = os.getenv('CURRENCY_SYMBOL', '$')
 
 EMAIL_ENABLED = all([SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS])
