@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import json
 import logging
+import os
 from typing import Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,6 +19,8 @@ from app.security.ssrf import (
 from app.services.webhooks.retry import compute_next_attempt_at
 
 logger = logging.getLogger(__name__)
+
+API_KEY = os.getenv("API_KEY", "default_api_key")
 
 
 def serialize_webhook_payload(payload: dict) -> str:
@@ -97,6 +100,7 @@ async def deliver_webhook_for_payment(
         "Content-Type": "application/json",
         "X-Signature": signature,
         "X-Payment-ID": payment.id,
+        "X-API-KEY": API_KEY,
     }
 
     logger.info(

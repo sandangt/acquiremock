@@ -22,13 +22,14 @@ SMTP_FROM = os.getenv('SMTP_FROM_EMAIL') or SMTP_USER or 'noreply@acquiremock.lo
 SMTP_USE_TLS = os.getenv('SMTP_USE_TLS', 'true').lower() == 'true'
 CURRENCY_SYMBOL = os.getenv('CURRENCY_SYMBOL', '$')
 
-EMAIL_ENABLED = all([SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS])
+EMAIL_ENABLED = bool(SMTP_HOST)
 
 if not EMAIL_ENABLED:
     logger.warning(
-        "📧 Email service is DISABLED. SMTP credentials not configured. "
+        "📧 Email service is DISABLED. SMTP_HOST is not configured. "
         "OTP codes will be logged to console instead. "
-        "To enable emails, set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS in .env"
+        "To enable emails, set SMTP_HOST (and optionally SMTP_PORT, SMTP_USER, "
+        "SMTP_PASSWORD, SMTP_FROM_EMAIL, SMTP_USE_TLS) in .env"
     )
 
 
@@ -44,7 +45,7 @@ async def send_email(to_email: str, subject: str, html_content: str, text_conten
 
     msg = MIMEMultipart("alternative")
     msg['Subject'] = subject
-    msg['From'] = SMTP_USER
+    msg['From'] = SMTP_FROM
     msg['To'] = to_email
 
     part1 = MIMEText(text_content, "plain", "utf-8")
@@ -61,7 +62,7 @@ async def send_email(to_email: str, subject: str, html_content: str, text_conten
             username=SMTP_USER,
             password=SMTP_PASS,
             use_tls=False,
-            start_tls=True
+            start_tls=SMTP_USE_TLS
         )
         logger.info(f"✅ Email sent successfully to {to_email}")
     except Exception as e:
