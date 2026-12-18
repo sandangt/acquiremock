@@ -72,6 +72,19 @@ class InvalidCardError(PaymentError):
             payment_id=payment_id
         )
 
+SANDBOX_CARD_NUMBER = "4444444444444444"
+SANDBOX_CARD_DISPLAY = "4444 4444 4444 4444"
+
+
+class InvalidTestCardError(PaymentError):
+    def __init__(self, payment_id: Optional[str] = None):
+        super().__init__(
+            code="INVALID_TEST_CARD",
+            message=f"Card not accepted. Please use the sandbox card {SANDBOX_CARD_DISPLAY}",
+            status_code=400,
+            payment_id=payment_id
+        )
+
 class SavedCardNotFoundError(PaymentError):
     def __init__(self, card_id: int):
         super().__init__(

@@ -12,6 +12,7 @@ from app.database.core.session import get_db
 from app.models.errors import (
     CSRFTokenMismatchError,
     InsufficientFundsError,
+    InvalidTestCardError,
     PaymentExpiredError,
 )
 from app.models.invoice import CreateInvoiceRequest, CreateInvoiceResponse
@@ -105,6 +106,17 @@ async def process_payment(
             verified_email=verified_email,
             claimed_key=claimed_key,
         )
+    except InvalidTestCardError:
+        # Nothing was persisted for this attempt: free the key so a corrected
+        # retry with the same Idempotency-Key is processed afresh.
+        if claimed_key is not None:
+            await release_idempotency_key(db, claimed_key)
+        if "text/html" in request.headers.get("accept", ""):
+            return RedirectResponse(
+                url=f"/checkout/{payment_id}?card_error=INVALID_TEST_CARD",
+                status_code=303,
+            )
+        raise
     except (InsufficientFundsError, PaymentExpiredError) as exc:
         if claimed_key is not None:
             await complete_idempotency_key(

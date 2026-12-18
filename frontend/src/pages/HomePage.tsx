@@ -22,7 +22,7 @@ const LIFECYCLE_STEPS = [
     index: '02',
     title: 'Hosted checkout and saved cards',
     endpoint: 'GET /checkout/{payment_id}',
-    body: 'Customers pay on a server-rendered checkout protected by a double-submit CSRF cookie. Card 4444 4444 4444 4444 succeeds; any other card triggers a 402 insufficient funds failure.',
+    body: 'Customers pay on a server-rendered checkout protected by a double-submit CSRF cookie. Card 4444 4444 4444 4444 succeeds; any other card is rejected with 400 INVALID_TEST_CARD and the payment stays pending.',
   },
   {
     index: '03',
@@ -233,8 +233,8 @@ export function HomePage() {
                   <dd>Any future MM/YY and any 3 digits</dd>
                 </div>
                 <div className={styles.specRow}>
-                  <dt>Declined card</dt>
-                  <dd>Any other number returns 402 INSUFFICIENT_FUNDS</dd>
+                  <dt>Other card numbers</dt>
+                  <dd>Rejected with 400 INVALID_TEST_CARD; payment stays pending</dd>
                 </div>
                 <div className={styles.specRow}>
                   <dt>Invoice expiry</dt>

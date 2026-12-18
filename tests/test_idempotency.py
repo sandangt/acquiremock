@@ -108,7 +108,7 @@ async def test_idempotency_same_payment_replay_and_different_payment_conflict(
     assert cross_payment.json()["payment_id"] == "pay-idem-2"
 
 
-async def test_idempotency_replays_failed_and_expired_outcomes(
+async def test_idempotency_rejected_card_not_replayed_and_expired_replayed(
     client: AsyncClient,
     db_session,
 ):
@@ -146,16 +146,27 @@ async def test_idempotency_replays_failed_and_expired_outcomes(
         data=fail_form,
         headers={"Idempotency-Key": "idem-fail-1"},
     )
-    assert resp1.status_code == 402
-    assert resp1.json()["error"] == "INSUFFICIENT_FUNDS"
+    assert resp1.status_code == 400
+    assert resp1.json()["error"] == "INVALID_TEST_CARD"
 
-    resp1_replay = await client.post(
+    # The rejected attempt stored nothing against the key: the same request is
+    # evaluated again (not replayed) and a corrected card then succeeds.
+    resp1_again = await client.post(
         "/api/pay/pay-idem-fail",
         data=fail_form,
         headers={"Idempotency-Key": "idem-fail-1"},
     )
-    assert resp1_replay.status_code == 402
-    assert resp1_replay.json()["error"] == "INSUFFICIENT_FUNDS"
+    assert resp1_again.status_code == 400
+    assert resp1_again.json()["error"] == "INVALID_TEST_CARD"
+
+    resp1_fixed = await client.post(
+        "/api/pay/pay-idem-fail",
+        data={**fail_form, "card_number": "4444 4444 4444 4444"},
+        headers={"Idempotency-Key": "idem-fail-1"},
+        follow_redirects=False,
+    )
+    assert resp1_fixed.status_code == 303
+    assert resp1_fixed.headers["location"] == "/otp/pay-idem-fail"
 
     csrf2 = "manual-csrf-token"
     client.cookies.set("csrf_token", csrf2)

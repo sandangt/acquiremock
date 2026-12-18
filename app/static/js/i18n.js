@@ -33,6 +33,7 @@
         resend_code: "Надіслати код повторно",
         sandbox_note: "Тестова картка: 4444 4444 4444 4444",
         fill_test_card: "Заповнити тестову картку",
+        card_invalid_warning: "Ця картка не приймається. Використайте тестову картку 4444 4444 4444 4444.",
         mock_disclaimer: "Тестовий платіжний шлюз AcquireMock. Не вводьте справжні дані карток."
     },
     en: {
@@ -69,6 +70,7 @@
         resend_code: "Resend code",
         sandbox_note: "Sandbox card: 4444 4444 4444 4444",
         fill_test_card: "Fill test card",
+        card_invalid_warning: "This card is not accepted. Please use the sandbox card 4444 4444 4444 4444.",
         mock_disclaimer: "AcquireMock sandbox checkout. Never enter real payment card details."
     },
     de: {
@@ -105,6 +107,7 @@
         resend_code: "Code erneut senden",
         sandbox_note: "Testkarte: 4444 4444 4444 4444",
         fill_test_card: "Testkarte ausfüllen",
+        card_invalid_warning: "Diese Karte wird nicht akzeptiert. Bitte verwenden Sie die Testkarte 4444 4444 4444 4444.",
         mock_disclaimer: "AcquireMock Sandbox. Geben Sie niemals echte Kartendaten ein."
     },
     ru: {
@@ -141,6 +144,7 @@
         resend_code: "Отправить код повторно",
         sandbox_note: "Тестовая карта: 4444 4444 4444 4444",
         fill_test_card: "Заполнить тестовую карту",
+        card_invalid_warning: "Эта карта не принимается. Используйте тестовую карту 4444 4444 4444 4444.",
         mock_disclaimer: "Песочница AcquireMock. Не вводите реальные данные карт."
     }
 };

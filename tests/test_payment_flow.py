@@ -268,7 +268,7 @@ async def test_invalid_inputs_csrf_and_otp_resend(client: AsyncClient, db_sessio
     assert already_paid.status_code == 409
 
 
-async def test_insufficient_funds_marks_payment_failed(client: AsyncClient, db_session):
+async def test_non_sandbox_card_rejected_and_payment_stays_pending(client: AsyncClient, db_session):
     payment = Payment(
         id="pay-fail-1",
         amount=1000,
@@ -292,9 +292,10 @@ async def test_insufficient_funds_marks_payment_failed(client: AsyncClient, db_s
             "csrf_token": csrf,
         },
     )
-    assert resp.status_code == 402
-    assert resp.json()["error"] == "INSUFFICIENT_FUNDS"
+    assert resp.status_code == 400
+    assert resp.json()["error"] == "INVALID_TEST_CARD"
 
     db_session.expire_all()
     updated = await get_payment(db_session, "pay-fail-1")
-    assert updated.status == PaymentStatus.FAILED
+    assert updated.status == PaymentStatus.PENDING
+    assert updated.error_code is None

@@ -136,8 +136,7 @@ Open `pageUrl` in your browser to test the checkout UI, card entry, OTP verifica
 | Card Number | Outcome |
 | --- | --- |
 | `4444 4444 4444 4444` (any future expiry, any 3-digit CVV) | Enters `waiting_for_otp`, settles as `paid` after valid OTP |
-| `5555 5555 5555 5555` | Declined with `402 INSUFFICIENT_FUNDS` |
-| Any other valid Luhn number | Enters `waiting_for_otp`, settles as `paid` after valid OTP |
+| Any other number | Rejected with `400 INVALID_TEST_CARD`; the payment stays `pending` and nothing is saved, so the customer can retry with the sandbox card |
 
 ---
 

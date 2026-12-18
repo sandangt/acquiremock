@@ -109,7 +109,8 @@
 
                 <div class="field-group">
                     <label class="field-label" for="cardNumber" data-i18n="card_label">Card number</label>
-                    <input type="text" id="cardNumber" name="card_number" class="field-input mono" placeholder="0000 0000 0000 0000" maxlength="19" inputmode="numeric" required>
+                    <input type="text" id="cardNumber" name="card_number" class="field-input mono" placeholder="0000 0000 0000 0000" maxlength="19" inputmode="numeric" required aria-describedby="cardError">
+                    <div id="cardError" class="inline-alert{% if request.query_params.get('card_error') == 'INVALID_TEST_CARD' %} visible{% endif %}" role="alert" data-i18n="card_invalid_warning">This card is not accepted. Please use the sandbox card 4444 4444 4444 4444.</div>
                 </div>
 
                 <div class="form-row-2">
@@ -309,6 +310,7 @@
         }
 
         function fillCard(card, element) {
+            setCardWarning(false);
             document.querySelectorAll('.saved-card-chip').forEach(c => c.classList.remove('active'));
             element.classList.add('active');
 
@@ -352,7 +354,24 @@
             cardInput.focus();
         }
 
+        const SANDBOX_CARD_DIGITS = '4444444444444444';
+
+        function setCardWarning(visible) {
+            document.getElementById('cardError').classList.toggle('visible', visible);
+        }
+
+        document.getElementById('paymentForm').addEventListener('submit', function(e) {
+            if (document.getElementById('savedCardId').value) return;
+            const digits = document.getElementById('cardNumber').value.replace(/\s/g, '');
+            if (digits !== SANDBOX_CARD_DIGITS) {
+                e.preventDefault();
+                setCardWarning(true);
+                document.getElementById('cardNumber').focus();
+            }
+        });
+
         function fillSandboxCard() {
+            setCardWarning(false);
             clearSavedCardSelection();
             document.getElementById('cardNumber').value = '4444 4444 4444 4444';
             document.getElementById('expiry').value = '12/30';
@@ -362,6 +381,7 @@
         document.getElementById('cardNumber').addEventListener('input', function(e) {
             let value = e.target.value.replace(/\D/g, '').slice(0, 16);
             e.target.value = value.match(/.{1,4}/g)?.join(' ') || value;
+            setCardWarning(false);
             document.getElementById('savedCardId').value = '';
             document.querySelectorAll('.saved-card-chip').forEach(c => c.classList.remove('active'));
         });

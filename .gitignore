@@ -19,4 +19,5 @@ build/
 *.tsbuildinfo
 frontend/node_modules/
 .impeccable
-skills/
+.direnv/
+node_modules/

@@ -130,7 +130,7 @@ export function LifecycleStage() {
               </div>
               <div className={styles.summaryRow}>
                 <span>Other card numbers</span>
-                <span className={styles.mono}>402 INSUFFICIENT_FUNDS</span>
+                <span className={styles.mono}>400 INVALID_TEST_CARD</span>
               </div>
             </div>
           </div>

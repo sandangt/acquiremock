@@ -300,7 +300,7 @@ export function TestingPage() {
               <CopyButton value="4444 4444 4444 4444" label="Copy card" compact />
             </div>
             <p className={styles.cardRefNote}>
-              Use any future MM/YY expiry and any 3 digits for CVV. Any other card number fails with HTTP 402 INSUFFICIENT_FUNDS.
+              Use any future MM/YY expiry and any 3 digits for CVV. Any other card number is rejected with HTTP 400 INVALID_TEST_CARD and the payment stays pending, so you can retry.
             </p>
           </section>
         </div>

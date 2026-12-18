@@ -65,6 +65,8 @@ Required fields:
 - Card fields: either `(card_number, expiry, cvv)` or `saved_card_id` (requires valid `user_session` cookie)
 - Optional: `save_card` (`"on"` / `"true"` to save a card for customer email sessions)
 
+Only the sandbox card `4444 4444 4444 4444` is accepted (typed, or a saved card that is that card). Any other card returns `400 INVALID_TEST_CARD` without changing the payment, saving a card, or consuming the `Idempotency-Key`. Browser form posts (`Accept: text/html`) are instead redirected `303` to `/checkout/{payment_id}?card_error=INVALID_TEST_CARD`, which shows the warning on the checkout page.
+
 Optional header:
 - `Idempotency-Key`: scoped per `(payment_id, idempotency_key)`. Replaying the exact same request returns the recorded response; reusing the same key with a different payload returns `409 Conflict`; concurrent in-flight requests with the same key return `409 Conflict`.
 
