@@ -51,7 +51,7 @@ Response (`200 OK`):
 
 ### Hosted Checkout Page
 
-`GET /checkout/{payment_id}` — Serves the HTML checkout page, sets the CSRF token cookie, and expires overdue payments automatically.
+`GET /checkout/{payment_id}` — Serves the HTML checkout page and sets the CSRF token cookie. Opening the link for an expired payment (or an unfinished one past its deadline) revives it: the status returns to `pending` with a fresh `PAYMENT_TTL_MINUTES` deadline and any outstanding OTP is invalidated. Paid and failed payments return `409 PAYMENT_ALREADY_PROCESSED`.
 
 ### Submit Card Payment
 

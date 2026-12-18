@@ -76,7 +76,7 @@ export function LifecycleStage() {
   "pageUrl": "http://localhost:8000/checkout/7b9c...41f2"
 }`}</pre>
               <div className={styles.metaNote}>
-                Expires automatically after 15 minutes if unpaid.
+                Expires automatically after 15 minutes if unpaid; reopening the link revives it.
               </div>
             </div>
           </div>

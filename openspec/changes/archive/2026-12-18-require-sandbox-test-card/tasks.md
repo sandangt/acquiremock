@@ -30,4 +30,4 @@ Run Python tests with `.direnv/python-3.13/bin/python -m pytest`.
 ## 5. Integration check
 
 - [x] 5.1 Run the full Python test suite and verify it passes
-- [ ] 5.2 Run the app, open a checkout page, submit a wrong card with JS enabled and then with JS disabled; verify both show the warning, and the payment is still `pending` in the console at `/app/payments`
+- [x] 5.2 Run the app, open a checkout page, submit a wrong card with JS enabled and then with JS disabled; verify both show the warning, and the payment is still `pending` in the console at `/app/payments`

@@ -1,7 +1,8 @@
 import logging
+from datetime import timedelta
 
 from fastapi import BackgroundTasks
-from sqlalchemy import update
+from sqlalchemy import and_, or_, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import app.core.config as config
@@ -52,6 +53,50 @@ async def expire_payment_if_needed(db: AsyncSession, payment: Payment) -> bool:
     await db.commit()
     await db.refresh(payment)
     return int(result.rowcount or 0) > 0
+
+
+async def revive_payment_if_needed(db: AsyncSession, payment: Payment) -> bool:
+    """Bring an expired (or overdue, unfinished) payment back to ``pending``.
+
+    Used when the customer opens the checkout link: the payment gets a fresh
+    deadline and any outstanding OTP is invalidated. Paid and failed payments
+    never match the guarded UPDATE, so they are never reopened.
+    """
+    now = utcnow()
+    is_expired = payment.status == PaymentStatus.EXPIRED.value
+    is_overdue = payment.status in EXPIRABLE_PAYMENT_STATUSES and payment.expires_at <= now
+    if not (is_expired or is_overdue):
+        return False
+
+    stmt = (
+        update(Payment)
+        .where(
+            Payment.id == payment.id,
+            or_(
+                Payment.status == PaymentStatus.EXPIRED.value,
+                and_(
+                    Payment.status.in_(EXPIRABLE_PAYMENT_STATUSES),
+                    Payment.expires_at <= now,
+                ),
+            ),
+        )
+        .values(
+            status=PaymentStatus.PENDING.value,
+            expires_at=now + timedelta(minutes=config.PAYMENT_TTL_MINUTES),
+            otp_code=None,
+            otp_expires_at=None,
+            otp_attempts=0,
+            otp_resend_count=0,
+            updated_at=now,
+        )
+    )
+    result = await db.execute(stmt)
+    await db.commit()
+    await db.refresh(payment)
+    revived = int(result.rowcount or 0) > 0
+    if revived:
+        logger.info("Revived expired payment %s from checkout link", payment.id)
+    return revived
 
 
 async def expire_overdue_payments(db: AsyncSession) -> int:

@@ -122,7 +122,7 @@ async def test_full_payment_and_otp_flow(client: AsyncClient, db_session):
     assert pay_saved.headers["location"] == f"/success/{payment_id_2}"
 
 
-async def test_expired_payment_rejected_across_endpoints(client: AsyncClient, db_session):
+async def test_expired_payment_revived_by_checkout_but_rejected_by_otp(client: AsyncClient, db_session):
     payment = Payment(
         id="pay-exp-1",
         amount=1000,
@@ -136,7 +136,11 @@ async def test_expired_payment_rejected_across_endpoints(client: AsyncClient, db
     await db_session.commit()
 
     resp_checkout = await client.get("/checkout/pay-exp-1")
-    assert resp_checkout.status_code == 410
+    assert resp_checkout.status_code == 200
+    db_session.expire_all()
+    revived = await get_payment(db_session, "pay-exp-1")
+    assert revived.status == PaymentStatus.PENDING
+    assert revived.expires_at > utcnow()
 
     payment_2 = Payment(
         id="pay-exp-2",
